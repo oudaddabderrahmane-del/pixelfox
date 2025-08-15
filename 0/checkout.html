@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - Pixel Fox</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:20px; }
+h2 { text-align:center; margin-bottom:20px; }
+form { background:white; padding:20px; max-width:500px; margin:0 auto; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+label { display:block; margin-top:15px; font-weight:bold; }
+input, textarea, button { width:100%; padding:10px; margin-top:5px; border-radius:5px; border:1px solid #ccc; font-size:14px; box-sizing:border-box; }
+textarea { resize:none; }
+button { background:#ff6600; color:white; border:none; cursor:pointer; font-size:16px; margin-top:20px; }
+button:hover { background:#e65c00; }
+.error { color:red; font-size:13px; display:none; margin-top:5px; }
+.phone-container { display:flex; gap:5px; }
+.phone-container input:first-child { width:60px; text-align:center; background:#eee; border-radius:5px; border:1px solid #ccc; padding:10px; }
+.phone-container input:last-child { flex:1; }
+</style>
+</head>
+<body>
+
+<h2>Checkout - Pixel Fox</h2>
+
+<form id="checkoutForm" action="https://formspree.io/f/mpwlnekq" method="POST">
+  <label>First Name</label>
+  <input type="text" name="first_name" required>
+
+  <label>Last Name</label>
+  <input type="text" name="last_name" required>
+
+  <label>Email</label>
+  <input type="email" name="email" required>
+  <div id="emailError" class="error">Please enter a valid email</div>
+
+  <label>Phone Number</label>
+  <div class="phone-container">
+    <input type="text" value="+212" readonly>
+    <input type="tel" name="phone" id="phone" placeholder="6xxxxxxxx" pattern="[6-7][0-9]{8}" required>
+  </div>
+  <div id="phoneError" class="error">Please enter a valid Moroccan number (9 digits starting with 6 or 7)</div>
+
+  <label>Street</label>
+  <input type="text" name="street" required>
+
+  <label>Number</label>
+  <input type="text" name="number">
+
+  <label>Postal Code</label>
+  <input type="text" name="postal_code">
+
+  <label>City</label>
+  <input type="text" name="city">
+
+  <label>State/Region</label>
+  <input type="text" name="state">
+
+  <label>Country</label>
+  <input type="text" name="country" value="Morocco">
+
+  <!-- Product hidden fields -->
+  <input type="hidden" name="product" id="productField">
+  <input type="hidden" name="quantity" id="quantityField">
+
+  <label>Comments</label>
+  <textarea name="comment" rows="4" placeholder="Ex: Delivery instructions..."></textarea>
+
+  <button type="submit">Send Order</button>
+</form>
+
+<script>
+const form = document.getElementById("checkoutForm");
+const phoneInput = document.getElementById("phone");
+const phoneError = document.getElementById("phoneError");
+const emailError = document.getElementById("emailError");
+
+// Get product and quantity from URL
+const params = new URLSearchParams(window.location.search);
+document.getElementById('productField').value = params.get('product') || '';
+document.getElementById('quantityField').value = params.get('quantity') || 1;
+
+// Validation
+form.addEventListener("submit", function(e) {
+  let valid = true;
+  const phonePattern = /^[6-7][0-9]{8}$/;
+  if(!phonePattern.test(phoneInput.value)) {
+    phoneError.style.display = "block";
+    valid = false;
+  } else { phoneError.style.display = "none"; }
+
+  const emailInput = form.querySelector('input[type="email"]');
+  if(!emailInput.checkValidity()) {
+    emailError.style.display = "block";
+    valid = false;
+  } else { emailError.style.display = "none"; }
+
+  if(!valid) e.preventDefault();
+});
+</script>
+
+</body>
+</html>
